@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Meridian | Kanban Board",
+  title: "Meridians | Kanban Board",
   description: "Single-board Kanban project management workspace.",
 };
 

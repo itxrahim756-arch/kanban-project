@@ -132,6 +132,61 @@ export function KanbanBoard() {
       </header>
 
       <main className="mx-auto w-full max-w-[1600px] flex-1 px-6 py-6">
+        <section
+          aria-label="Board overview"
+          className="mb-6 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">
+                Project overview
+              </p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">
+                Work in progress
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                See how tasks are spread across your workflow.
+              </p>
+            </div>
+            <p className="text-sm font-medium text-slate-600">
+              <span className="text-lg font-semibold tabular-nums text-slate-900">{totalCards}</span>{" "}
+              {totalCards === 1 ? "task on this board" : "tasks on this board"}
+            </p>
+          </div>
+
+          <div className="mt-5 flex h-2 overflow-hidden rounded-full bg-slate-100" aria-label="Task distribution">
+            {columns.map((column, index) => (
+              <div
+                key={column.id}
+                className={`h-full transition-[width] duration-300 ${[
+                  "bg-slate-400",
+                  "bg-sky-500",
+                  "bg-indigo-500",
+                  "bg-amber-500",
+                  "bg-emerald-500",
+                ][index % 5]}`}
+                style={{ width: `${totalCards ? (column.cards.length / totalCards) * 100 : 0}%` }}
+                title={`${column.title}: ${column.cards.length} ${column.cards.length === 1 ? "task" : "tasks"}`}
+              />
+            ))}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+            {columns.map((column, index) => (
+              <div key={column.id} className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${[
+                  "bg-slate-400",
+                  "bg-sky-500",
+                  "bg-indigo-500",
+                  "bg-amber-500",
+                  "bg-emerald-500",
+                ][index % 5]}`} aria-hidden="true" />
+                <span className="truncate">{column.title}</span>
+                <span className="ml-auto font-semibold tabular-nums text-slate-800">{column.cards.length}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <DndContext
           id="meridian-dnd-context"
           sensors={sensors}

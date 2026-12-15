@@ -24,6 +24,7 @@ interface KanbanColumnProps {
   onRename: (columnId: string, title: string) => void;
   onAddCard: (columnId: string, input: NewCardInput) => void;
   onDeleteCard: (columnId: string, cardId: string) => void;
+  canEdit?: boolean;
 }
 
 export function KanbanColumn({
@@ -32,6 +33,7 @@ export function KanbanColumn({
   onRename,
   onAddCard,
   onDeleteCard,
+  canEdit = true,
 }: KanbanColumnProps) {
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(column.title);
@@ -41,7 +43,7 @@ export function KanbanColumn({
   const [cardDetails, setCardDetails] = useState("");
   const [cardAssignee, setCardAssignee] = useState("");
 
-  const { setNodeRef, isOver } = useDroppable({ id: column.id });
+  const { setNodeRef, isOver } = useDroppable({ id: column.id, disabled: !canEdit });
 
   const startEditingTitle = () => {
     setTitleDraft(column.title);
@@ -101,7 +103,7 @@ export function KanbanColumn({
             className={`h-2.5 w-2.5 shrink-0 rounded-full ${dotTone}`}
             aria-hidden="true"
           />
-          {isEditingTitle ? (
+          {isEditingTitle && canEdit ? (
             <input
               type="text"
               value={titleDraft}
@@ -113,7 +115,7 @@ export function KanbanColumn({
               maxLength={40}
               className="w-full rounded-md border border-indigo-400 bg-white px-2 py-0.5 text-sm font-semibold text-slate-900 shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
-          ) : (
+          ) : canEdit ? (
             <button
               type="button"
               onClick={startEditingTitle}
@@ -128,6 +130,10 @@ export function KanbanColumn({
                 aria-hidden="true"
               />
             </button>
+          ) : (
+            <h2 className="truncate px-1 py-0.5 text-sm font-semibold tracking-tight text-slate-800">
+              {column.title}
+            </h2>
           )}
         </div>
 
@@ -154,6 +160,7 @@ export function KanbanColumn({
               card={card}
               columnId={column.id}
               onDelete={onDeleteCard}
+              readOnly={!canEdit}
             />
           ))}
         </SortableContext>
@@ -165,7 +172,7 @@ export function KanbanColumn({
         )}
       </div>
 
-      <div className="mt-3">
+      {canEdit && <div className="mt-3">
         {isAdding ? (
           <form
             onSubmit={handleAddSubmit}
@@ -179,6 +186,7 @@ export function KanbanColumn({
               aria-label="Card title"
               autoFocus
               required
+              maxLength={160}
               className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
             <textarea
@@ -196,6 +204,7 @@ export function KanbanColumn({
               placeholder="Responsible person"
               aria-label="Responsible person"
               required
+              maxLength={100}
               className="mt-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
             <div className="mt-2.5 flex items-center justify-end gap-1.5">
@@ -226,7 +235,7 @@ export function KanbanColumn({
             <span>Add card</span>
           </button>
         )}
-      </div>
+      </div>}
     </section>
   );
 }

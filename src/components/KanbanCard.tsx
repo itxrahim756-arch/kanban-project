@@ -26,12 +26,14 @@ interface CardBodyProps {
   card: Card;
   onDelete?: () => void;
   isOverlay?: boolean;
+  readOnly?: boolean;
 }
 
 export function KanbanCardView({
   card,
   onDelete,
   isOverlay = false,
+  readOnly = false,
 }: CardBodyProps) {
   const initials = getInitials(card.assignee);
   const avatarTone = getAvatarTone(card.assignee);
@@ -41,7 +43,7 @@ export function KanbanCardView({
       className={`group rounded-xl border bg-white p-3.5 transition-all select-none ${
         isOverlay
           ? "rotate-[1.5deg] border-indigo-300 shadow-xl ring-2 ring-indigo-500/20 cursor-grabbing"
-          : "border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-indigo-200 hover:shadow-[0_6px_16px_rgba(15,23,42,0.07)] cursor-grab active:cursor-grabbing"
+          : `border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-indigo-200 hover:shadow-[0_6px_16px_rgba(15,23,42,0.07)] ${readOnly ? "" : "cursor-grab active:cursor-grabbing"}`
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -86,9 +88,10 @@ interface KanbanCardProps {
   card: Card;
   columnId: string;
   onDelete: (columnId: string, cardId: string) => void;
+  readOnly?: boolean;
 }
 
-export function KanbanCard({ card, columnId, onDelete }: KanbanCardProps) {
+export function KanbanCard({ card, columnId, onDelete, readOnly = false }: KanbanCardProps) {
   const {
     attributes,
     listeners,
@@ -96,7 +99,7 @@ export function KanbanCard({ card, columnId, onDelete }: KanbanCardProps) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: card.id });
+  } = useSortable({ id: card.id, disabled: readOnly });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -114,7 +117,8 @@ export function KanbanCard({ card, columnId, onDelete }: KanbanCardProps) {
     >
       <KanbanCardView
         card={card}
-        onDelete={() => onDelete(columnId, card.id)}
+        onDelete={readOnly ? undefined : () => onDelete(columnId, card.id)}
+        readOnly={readOnly}
       />
     </div>
   );

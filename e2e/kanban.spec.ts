@@ -1,67 +1,69 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Meridian Kanban board", () => {
-  test("opens with five columns and seeded cards", async ({ page }) => {
+test.describe("Meridian email access", () => {
+  test("asks visitors to verify email before opening the shared board", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { name: "Meridian" })).toBeVisible();
-    await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
-    await expect(page.getByTestId("total-card-count")).toHaveText("9 cards");
-    await expect(
-      page.getByText("Audit customer onboarding drop-off")
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "View the project" })).toBeVisible();
+    await expect(page.getByLabel("Email address")).toBeVisible();
+    await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
   });
 
-  test("renames a column and adds and deletes a card", async ({ page }) => {
+  test("sends a magic link and confirms the next step", async ({ page }) => {
+    let requestEmail = "";
+    await page.route("**/auth/v1/otp**", async (route) => {
+      requestEmail = route.request().postDataJSON().email;
+      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    });
+
     await page.goto("/");
+    await page.getByLabel("Email address").fill("viewer@example.com");
+    await page.getByRole("button", { name: "Continue with email" }).click();
 
-    await page.getByRole("button", { name: "Rename column Backlog" }).click();
-    const columnName = page.getByLabel("Column name for Backlog");
-    await columnName.fill("Intake");
-    await columnName.press("Enter");
-    await expect(
-      page.getByRole("button", { name: "Rename column Intake" })
-    ).toBeVisible();
-
-    await page.getByRole("button", { name: "Add card to Intake" }).click();
-    await page.getByLabel("Card title").fill("Prepare launch notes");
-    await page.getByLabel("Card details").fill("Summarize the release.");
-    await page.getByLabel("Responsible person").fill("Nadia Khan");
-    const intake = page.getByTestId("column-col-backlog");
-    await intake.getByRole("button", { name: "Add card" }).click();
-    await expect(intake.getByText("Prepare launch notes")).toBeVisible();
-    await expect(intake.getByText("Nadia Khan")).toBeVisible();
-    await expect(page.getByTestId("total-card-count")).toHaveText("10 cards");
-
-    await intake
-      .getByTestId(/card-/)
-      .filter({ hasText: "Prepare launch notes" })
-      .getByRole("button", { name: "Delete card Prepare launch notes" })
-      .click();
-    await expect(intake.getByText("Prepare launch notes")).not.toBeVisible();
-    await expect(page.getByTestId("total-card-count")).toHaveText("9 cards");
+    await expect(page.getByRole("status")).toContainText("Check your email");
+    expect(requestEmail).toBe("viewer@example.com");
   });
 
-  test("moves a card between columns with drag and drop", async ({ page }) => {
+  test("explains when Supabase refuses an email because its send limit was reached", async ({ page }) => {
+    await page.route("**/auth/v1/otp**", async (route) => {
+      await route.fulfill({
+        status: 429,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "over_email_send_rate_limit", message: "email rate limit exceeded" }),
+      });
+    });
+
     await page.goto("/");
+    await page.getByLabel("Email address").fill("viewer@example.com");
+    await page.getByRole("button", { name: "Continue with email" }).click();
 
-    const card = page.getByTestId("card-card-1");
-    const targetColumn = page.getByTestId("dropzone-col-done");
-    const source = await card.boundingBox();
-    const target = await targetColumn.boundingBox();
-    if (!source || !target) throw new Error("Could not locate drag targets");
+    await expect(page.getByText(/Email limit exceeded: Supabase’s hourly sending quota/)).toBeVisible();
+  });
 
-    await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(target.x + target.width / 2, target.y + 40, { steps: 12 });
-    await page.mouse.up();
+  test("stops sending after seven sign-in requests for the same email in an hour", async ({ page }) => {
+    let requestCount = 0;
+    await page.route("**/auth/v1/otp**", async (route) => {
+      requestCount += 1;
+      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    });
 
-    await expect(page.getByTestId("column-col-backlog")).not.toContainText(
-      "Audit customer onboarding drop-off"
-    );
-    await expect(page.getByTestId("column-col-done")).toContainText(
-      "Audit customer onboarding drop-off"
-    );
-    await expect(page.getByTestId("count-col-done")).toHaveText("2");
+    await page.goto("/");
+    await page.getByLabel("Email address").fill("limited@example.com");
+    const continueButton = page.getByRole("button", { name: "Continue with email" });
+    for (let attempt = 0; attempt < 7; attempt += 1) {
+      await continueButton.click();
+      await expect(page.getByRole("status")).toBeVisible();
+    }
+    await continueButton.click();
+
+    await expect(page.getByText(/Email limit exceeded\. This browser has used all 7 sign-in requests/)).toBeVisible();
+    expect(requestCount).toBe(7);
+  });
+
+  test("shows a clear message when a sign-in link cannot be verified", async ({ page }) => {
+    await page.goto("/?auth=error&reason=flow_state_expired");
+
+    await expect(page.getByRole("heading", { name: "View the project" })).toBeVisible();
+    await expect(page.getByText("This sign-in link has expired. Request a new one.")).toBeVisible();
   });
 });

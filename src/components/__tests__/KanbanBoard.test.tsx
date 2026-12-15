@@ -2,11 +2,11 @@ import { describe, expect, it } from "@jest/globals";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { INITIAL_COLUMNS } from "@/data/initialBoard";
-import { KanbanBoard } from "@/components/KanbanBoard";
+import { KanbanWorkspace } from "@/components/KanbanBoard";
 
 describe("KanbanBoard", () => {
   it("renders all five columns and initial dummy cards with responsible people", () => {
-    render(<KanbanBoard />);
+    render(<KanbanWorkspace initialColumns={INITIAL_COLUMNS} />);
 
     for (const column of INITIAL_COLUMNS) {
       const colElement = screen.getByTestId(`column-${column.id}`);
@@ -22,7 +22,7 @@ describe("KanbanBoard", () => {
 
   it("allows renaming a column inline and ignores blank names", async () => {
     const user = userEvent.setup();
-    render(<KanbanBoard />);
+    render(<KanbanWorkspace initialColumns={INITIAL_COLUMNS} />);
 
     await user.click(screen.getByRole("button", { name: "Rename column Backlog" }));
     const input = screen.getByLabelText("Column name for Backlog");
@@ -45,7 +45,7 @@ describe("KanbanBoard", () => {
 
   it("adds a new card with title, details, and responsible person", async () => {
     const user = userEvent.setup();
-    render(<KanbanBoard />);
+    render(<KanbanWorkspace initialColumns={INITIAL_COLUMNS} />);
 
     await user.click(
       screen.getByRole("button", { name: "Add card to Backlog" })
@@ -74,7 +74,7 @@ describe("KanbanBoard", () => {
 
   it("deletes a card from a column and updates counts", async () => {
     const user = userEvent.setup();
-    render(<KanbanBoard />);
+    render(<KanbanWorkspace initialColumns={INITIAL_COLUMNS} />);
 
     const backlog = screen.getByTestId("column-col-backlog");
     expect(
@@ -91,5 +91,14 @@ describe("KanbanBoard", () => {
       within(backlog).queryByText("Audit customer onboarding drop-off")
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("count-col-backlog")).toHaveTextContent("1");
+  });
+
+  it("shows a shared board without edit controls in read-only mode", () => {
+    render(<KanbanWorkspace initialColumns={INITIAL_COLUMNS} canEdit={false} />);
+
+    expect(screen.getByText("You’re viewing this project in read-only mode.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Rename column Backlog" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add card to Backlog" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Delete card/ })).not.toBeInTheDocument();
   });
 });

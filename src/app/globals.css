@@ -3,6 +3,39 @@
 :root {
   --background: #f4f6f9;
   --foreground: #0f172a;
+  --theme-page: #f4f6f9;
+  --theme-header: rgba(255, 255, 255, 0.9);
+  --theme-panel: rgba(255, 255, 255, 0.9);
+  --theme-column: rgba(237, 240, 245, 0.85);
+  --theme-card: #ffffff;
+  --theme-border: rgba(203, 213, 225, 0.8);
+}
+
+html[data-theme="ocean"] {
+  --theme-page: #eaf4f8;
+  --theme-header: rgba(245, 251, 253, 0.94);
+  --theme-panel: rgba(245, 251, 253, 0.94);
+  --theme-column: rgba(211, 232, 240, 0.85);
+  --theme-card: #f8fcfd;
+  --theme-border: rgba(148, 190, 205, 0.75);
+}
+
+html[data-theme="forest"] {
+  --theme-page: #eef4ee;
+  --theme-header: rgba(248, 252, 247, 0.94);
+  --theme-panel: rgba(248, 252, 247, 0.94);
+  --theme-column: rgba(220, 234, 218, 0.85);
+  --theme-card: #fbfdf9;
+  --theme-border: rgba(163, 190, 158, 0.75);
+}
+
+html[data-theme="sunset"] {
+  --theme-page: #fbf1eb;
+  --theme-header: rgba(255, 250, 246, 0.94);
+  --theme-panel: rgba(255, 250, 246, 0.94);
+  --theme-column: rgba(245, 224, 211, 0.85);
+  --theme-card: #fffaf6;
+  --theme-border: rgba(215, 177, 153, 0.75);
 }
 
 @theme inline {
@@ -14,7 +47,7 @@
 
 html,
 body {
-  background-color: var(--background);
+  background-color: var(--theme-page);
   color: var(--foreground);
 }
 
@@ -22,4 +55,34 @@ body {
   background-image:
     radial-gradient(at 12% 0%, rgba(79, 70, 229, 0.06) 0px, transparent 48%),
     radial-gradient(at 88% 0%, rgba(14, 165, 233, 0.05) 0px, transparent 42%);
+}
+
+html[data-theme] body {
+  background-image: none;
+}
+
+html[data-theme="default"] body {
+  background-image:
+    radial-gradient(at 12% 0%, rgba(79, 70, 229, 0.06) 0px, transparent 48%),
+    radial-gradient(at 88% 0%, rgba(14, 165, 233, 0.05) 0px, transparent 42%);
+}
+
+html[data-theme] [data-theme-surface="header"] {
+  background-color: var(--theme-header);
+  border-color: var(--theme-border);
+}
+
+html[data-theme] [data-theme-surface="panel"] {
+  background-color: var(--theme-panel);
+  border-color: var(--theme-border);
+}
+
+html[data-theme] [data-theme-surface="column"] {
+  background-color: var(--theme-column);
+  border-color: var(--theme-border);
+}
+
+html[data-theme] [data-theme-surface="card"] {
+  background-color: var(--theme-card);
+  border-color: var(--theme-border);
 }

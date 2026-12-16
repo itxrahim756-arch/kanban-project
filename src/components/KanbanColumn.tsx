@@ -91,6 +91,7 @@ export function KanbanColumn({
     <section
       aria-label={column.title}
       data-testid={`column-${column.id}`}
+      data-theme-surface="column"
       className={`flex min-h-[540px] flex-col rounded-2xl border p-3 transition-colors ${
         isOver
           ? "border-indigo-300 bg-indigo-50/60"

@@ -50,10 +50,23 @@ export function KanbanWorkspace({
   onDelete,
   onReorder,
 }: KanbanWorkspaceProps) {
+  const [theme, setTheme] = useState("default");
   const [columns, setColumns] = useState<Column[]>(initialColumns);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
   const columnsAtDragStart = useRef(initialColumns);
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem("meridian-theme");
+    if (savedTheme && ["default", "ocean", "forest", "sunset"].includes(savedTheme)) {
+      setTheme(savedTheme);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("meridian-theme", theme);
+  }, [theme]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -166,7 +179,7 @@ export function KanbanWorkspace({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur-sm">
+      <header data-theme-surface="header" className="border-b border-slate-200/80 bg-white/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             <div
@@ -186,6 +199,20 @@ export function KanbanWorkspace({
           </div>
 
           <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+              <span className="hidden sm:inline">Theme</span>
+              <select
+                aria-label="Choose theme"
+                value={theme}
+                onChange={(event) => setTheme(event.target.value)}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500/30"
+              >
+                <option value="default">Classic</option>
+                <option value="ocean">Ocean</option>
+                <option value="forest">Forest</option>
+                <option value="sunset">Sunset</option>
+              </select>
+            </label>
             <div className="hidden items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 sm:flex">
               <span className="tabular-nums">{columns.length} columns</span>
               <span className="text-slate-300" aria-hidden="true">/</span>
@@ -204,6 +231,7 @@ export function KanbanWorkspace({
         {actionError && <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{actionError}</p>}
         <section
           aria-label="Board overview"
+          data-theme-surface="panel"
           className="mb-6 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

@@ -40,6 +40,7 @@ export function KanbanCardView({
 
   return (
     <div
+      data-theme-surface="card"
       className={`group rounded-xl border bg-white p-3.5 transition-all select-none ${
         isOverlay
           ? "rotate-[1.5deg] border-indigo-300 shadow-xl ring-2 ring-indigo-500/20 cursor-grabbing"

@@ -87,6 +87,20 @@ export function KanbanWorkspace({
     (sum, column) => sum + column.cards.length,
     0
   );
+  const people = new Map<string, { name: string; assignments: { columnTitle: string; cardTitles: string[] }[] }>();
+  for (const column of columns) {
+    for (const card of column.cards) {
+      const key = card.assignee.trim().toLocaleLowerCase();
+      const person = people.get(key) ?? { name: card.assignee, assignments: [] };
+      const assignment = person.assignments.find((item) => item.columnTitle === column.title);
+      if (assignment) {
+        assignment.cardTitles.push(card.title);
+      } else {
+        person.assignments.push({ columnTitle: column.title, cardTitles: [card.title] });
+      }
+      people.set(key, person);
+    }
+  }
 
   const handleRenameColumn = async (columnId: string, title: string) => {
     const nextColumns = renameColumn(columns, columnId, title);
@@ -283,6 +297,46 @@ export function KanbanWorkspace({
               </div>
             ))}
           </div>
+        </section>
+
+        <section
+          aria-label="People by column"
+          data-theme-surface="panel"
+          className="mb-6 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
+        >
+            <div className="mb-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Team assignments</p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">People by column</h2>
+              <p className="mt-1 text-sm text-slate-500">See where each person’s work is in the workflow.</p>
+            </div>
+            {people.size === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">No assigned cards yet.</p>
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[...people.values()].sort((a, b) => a.name.localeCompare(b.name)).map((person) => (
+                  <li key={person.name} className="rounded-xl border border-slate-200/80 bg-white/70 p-3.5">
+                    <h3 className="text-sm font-semibold text-slate-800">{person.name}</h3>
+                    <ul className="mt-2 space-y-2">
+                      {person.assignments.map((assignment) => (
+                        <li key={assignment.columnTitle} className="border-t border-slate-100 pt-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium text-slate-600">{assignment.columnTitle}</span>
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                              {assignment.cardTitles.length} {assignment.cardTitles.length === 1 ? "task" : "tasks"}
+                            </span>
+                          </div>
+                          <ul className="mt-1 space-y-0.5">
+                            {assignment.cardTitles.map((title) => (
+                              <li key={title} className="truncate text-xs text-slate-500">{title}</li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
         </section>
 
         <DndContext
